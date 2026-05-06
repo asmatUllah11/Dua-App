@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dua App</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #2c3e50, #4ca1af);
+    color: white;
+    text-align: center;
+    margin: 0;
+}
+
+.container {
+    max-width: 450px;
+    margin: 50px auto;
+    background: rgba(0,0,0,0.5);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+#dua {
+    font-size: 26px;
+    margin: 20px 0;
+    line-height: 1.8;
+}
+
+#urdu, #english {
+    font-size: 16px;
+    color: #ddd;
+    margin: 5px 0;
+}
+
+.controls {
+    margin-top: 15px;
+}
+
+button {
+    margin: 5px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn {
+    background: #ffffff;
+    color: #333;
+}
+
+.btn:hover {
+    background: #ddd;
+}
+
+select {
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+}
+
+.progress {
+    margin-top: 15px;
+    font-size: 14px;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌙 Dua App</h1>
+
+    <select onchange="filterCategory(this.value)">
+        <option value="all">All</option>
+        <option value="morning">Morning</option>
+        <option value="evening">Evening</option>
+        <option value="general">General</option>
+    </select>
+
+    <p id="dua">Loading...</p>
+    <p id="urdu"></p>
+    <p id="english"></p>
+
+    <div class="controls">
+        <button class="btn" onclick="prevDua()">⬅ Prev</button>
+        <button class="btn" onclick="nextDua()">Next ➡</button>
+        <br>
+        <button class="btn" onclick="playAudio()">🔊 Play</button>
+        <button class="btn" onclick="pauseAudio()">⏸ Pause</button>
+    </div>
+
+    <div class="progress" id="progress"></div>
+</div>
+
+<script>
+const allDuas = [
+    {
+        arabic: "اللّهُـمَّ اغْفِـرْ لِي",
+        urdu: "اے اللہ مجھے بخش دے",
+        english: "O Allah, forgive me",
+        audio: "audio/dua1.mp3",
+        category: "general"
+    },
+    {
+        arabic: "رَبِّ زِدْنِي عِلْمًا",
+        urdu: "اے میرے رب میرے علم میں اضافہ فرما",
+        english: "My Lord, increase me in knowledge",
+        audio: "audio/dua2.mp3",
+        category: "morning"
+    },
+    {
+        arabic: "اللّهُـمَّ اهْدِنِي",
+        urdu: "اے اللہ مجھے ہدایت دے",
+        english: "O Allah, guide me",
+        audio: "audio/dua3.mp3",
+        category: "evening"
+    },
+    {
+        arabic: "اللّهُـمَّ ارْحَمْنِي",
+        urdu: "اے اللہ مجھ پر رحم فرما",
+        english: "O Allah, have mercy on me",
+        audio: "audio/dua4.mp3",
+        category: "general"
+    }
+];
+
+let filteredDuas = [...allDuas];
+let index = parseInt(localStorage.getItem("duaIndex")) || 0;
+
+let audioPlayer = new Audio();
+
+function showDua() {
+    const dua = filteredDuas[index];
+
+    document.getElementById("dua").innerText = dua.arabic;
+    document.getElementById("urdu").innerText = dua.urdu;
+    document.getElementById("english").innerText = dua.english;
+
+    document.getElementById("progress").innerText =
+        `Dua ${index + 1} of ${filteredDuas.length}`;
+
+    localStorage.setItem("duaIndex", index);
+
+    // Stop audio when switching
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+}
+
+function nextDua() {
+    index = (index + 1) % filteredDuas.length;
+    showDua();
+}
+
+function prevDua() {
+    index = (index - 1 + filteredDuas.length) % filteredDuas.length;
+    showDua();
+}
+
+function filterCategory(cat) {
+    filteredDuas = cat === "all"
+        ? [...allDuas]
+        : allDuas.filter(d => d.category === cat);
+
+    index = 0;
+    showDua();
+}
+
+// 🔊 Audio Functions
+function playAudio() {
+    const dua = filteredDuas[index];
+
+    if (!dua.audio) {
+        alert("Audio not available");
+        return;
+    }
+
+    audioPlayer.src = dua.audio;
+    audioPlayer.play();
+}
+
+function pauseAudio() {
+    audioPlayer.pause();
+}
+
+// Initial load
+showDua();
+</script>
+
+</body>
+</html>
